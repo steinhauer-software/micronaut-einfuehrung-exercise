@@ -1,0 +1,5 @@
+micronaut:
+  application:
+    name: tasks
+  server:
+    port: 8080
