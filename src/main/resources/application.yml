@@ -3,3 +3,17 @@ micronaut:
     name: tasks
   server:
     port: 8080
+  security:
+    enabled: true
+    intercept-url-map:
+      - pattern: "/tasks/**"
+        access: ["isAuthenticated()"]
+
+# Simple in-memory credentials for demo purposes ONLY.
+# In production, never store plaintext passwords.
+app:
+  auth:
+    user: "user" # TODO: change
+    password: "secret" # TODO: change
+    roles: ["ADMIN"]
+

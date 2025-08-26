@@ -2,12 +2,15 @@ package software.steinhauer.schulung.micronaut;
 
 import io.micronaut.http.HttpResponse;
 import io.micronaut.http.annotation.*;
+import io.micronaut.security.annotation.Secured;
+import io.micronaut.security.rules.SecurityRule;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.net.URI;
 import java.util.List;
 
+@Secured(SecurityRule.IS_AUTHENTICATED)
 @Controller("/tasks")
 @RequiredArgsConstructor
 public class TaskController {
@@ -28,22 +31,20 @@ public class TaskController {
 
     @Post
     public HttpResponse<Task> create(@Valid @Body Task task) {
-        Task created = service.create(task);
+        Task created = service.save(task);
         return HttpResponse.created(created)
                 .headers(h -> h.location(URI.create("/tasks/" + created.getId())));
     }
 
     @Put("/{id}")
     public HttpResponse<Task> update(Long id, @Valid @Body Task task) {
-        return service.update(id, task)
-                .map(HttpResponse::ok)
-                .orElse(HttpResponse.notFound());
+        return HttpResponse.ok(service.update(task));
     }
 
     @Delete("/{id}")
     public HttpResponse<Void> delete(Long id) {
-        boolean removed = service.delete(id);
-        return removed ? HttpResponse.noContent() : HttpResponse.notFound();
+        service.deleteById(id);
+        return HttpResponse.noContent();
     }
 
 

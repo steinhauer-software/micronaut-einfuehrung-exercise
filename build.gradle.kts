@@ -33,12 +33,34 @@ dependencies {
     compileOnly("org.projectlombok:lombok:1.18.38")
     annotationProcessor("org.projectlombok:lombok:1.18.38")
 
+    // Micronaut Data (JPA)
+    annotationProcessor("io.micronaut.data:micronaut-data-processor")
+    implementation("io.micronaut.data:micronaut-data-hibernate-jpa")
+    implementation("io.micronaut.data:micronaut-data-jpa")
+    implementation("io.micronaut.sql:micronaut-hibernate-jpa")
+    implementation("jakarta.persistence:jakarta.persistence-api")
+    implementation("io.micronaut.sql:micronaut-jdbc-hikari")
+
+    // Flyway integration
+    implementation("io.micronaut.flyway:micronaut-flyway")
+
+
+    // Security (Basic Auth)
+    implementation("io.micronaut.security:micronaut-security")
+    annotationProcessor("io.micronaut.security:micronaut-security-annotations")
+
+    // DB drivers
+    runtimeOnly("com.h2database:h2")
+    runtimeOnly("org.postgresql:postgresql")
 
     // Tests
     testImplementation("org.junit.jupiter:junit-jupiter-api")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine")
     testImplementation("io.micronaut.test:micronaut-test-junit5")
     testImplementation("io.micronaut:micronaut-http-client")
+    testImplementation("org.mockito:mockito-core:5.12.0")
+    testImplementation("org.mockito:mockito-junit-jupiter:5.12.0")
+
 }
 
 

@@ -1,50 +1,41 @@
 package software.steinhauer.schulung.micronaut;
 
 import jakarta.inject.Singleton;
+import jakarta.transaction.Transactional;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.List;
+import java.util.Optional;
 
 @Singleton
 public class TaskService {
 
-    private final List<Task> store = new ArrayList<>();
-    private final AtomicLong seq = new AtomicLong(1);
+    private final TaskRepository repo;
+
+    public TaskService(TaskRepository repo) {
+        this.repo = repo;
+    }
 
     public List<Task> findAll() {
-        return Collections.unmodifiableList(store);
+        return repo.findAll();
+    }
+
+    @Transactional
+    public Task save(Task t) {
+        return repo.save(t); // returns persisted instance
     }
 
     public Optional<Task> findById(Long id) {
-        return store.stream().filter(t -> Objects.equals(t.getId(), id)).findFirst();
+        return repo.findById(id);
     }
 
-    public Task create(Task t) {
-        Task copy = Task.builder()
-                .id(seq.getAndIncrement())
-                .title(t.getTitle())
-                .completed(t.isCompleted())
-                .build();
-
-        store.add(copy);
-        return copy;
+    @Transactional
+    public void deleteById(Long id) {
+        repo.deleteById(id);
     }
 
-    public Optional<Task> update(Long id, Task data) {
-        return findById(id).map(existing -> {
-            existing.setTitle(data.getTitle());
-            existing.setCompleted(data.isCompleted());
-            return existing;
-        });
+    @Transactional
+    public Task update(Task t) {
+        // Optional: merge logic
+        return repo.update(t);
     }
-
-    public boolean delete(Long id) {
-        return store.removeIf(t -> Objects.equals(t.getId(), id));
-    }
-
-    public void clear() {
-        store.clear();
-        seq.set(1);
-    }
-
 }

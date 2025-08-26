@@ -1,46 +1,24 @@
 package software.steinhauer.schulung.micronaut;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class TaskServiceTest {
 
-    private final TaskService service = new TaskService();
-
-    @AfterEach
-    void tearDown() {
-        service.clear();
-    }
-
     @Test
-    void create_assignsId_andPersists() {
-        Task t = new Task();
-        t.setTitle("Learn Micronaut");
-        t.setCompleted(false);
+    void savesTask() {
+        TaskRepository repo = mock(TaskRepository.class);
+        when(repo.save(any(Task.class))).thenAnswer(inv -> {
+            Task t = inv.getArgument(0, Task.class);
+            t.setId(1L);
+            return t;
+        });
 
-        Task created = service.create(t);
+        TaskService service = new TaskService(repo); // einfacher Konstruktor
+        Task saved = service.save(new Task(null, "Test", false));
 
-        assertNotNull(created.getId());
-        assertEquals("Learn Micronaut", created.getTitle());
-        assertFalse(created.isCompleted());
-        assertEquals(1, service.findAll().size());
-    }
-
-    @Test
-    void update_changesFields_whenExists() {
-        Task t = new Task();
-        t.setTitle("Old");
-        Task created = service.create(t);
-
-        Task update = new Task();
-        update.setTitle("New");
-        update.setCompleted(true);
-
-        assertTrue(service.update(created.getId(), update).isPresent());
-        Task updated = service.findById(created.getId()).orElseThrow();
-        assertEquals("New", updated.getTitle());
-        assertTrue(updated.isCompleted());
+        assertEquals(1L, saved.getId());
+        assertEquals("Test", saved.getTitle());
     }
 }

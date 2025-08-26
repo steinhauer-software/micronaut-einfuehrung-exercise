@@ -1,0 +1,19 @@
+# Production profile: PostgreSQL
+# Activate with: -Dmicronaut.environments=prod
+
+datasources:
+  default:
+    url: jdbc:postgresql://localhost:5432/tasks   # TODO: adjust host/db
+    driverClassName: org.postgresql.Driver
+    username: tasks                               # TODO: adjust user
+    password: changeMe                            # TODO: set secure password
+
+jpa:
+  default:
+    entity-scan:
+      packages: 'software.steinhauer.schulung.micronaut'
+    properties:
+      hibernate:
+        hbm2ddl:
+          auto: none  # Use Flyway for production schema management
+        show_sql: false
